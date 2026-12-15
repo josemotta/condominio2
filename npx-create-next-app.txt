@@ -1,0 +1,64 @@
+jo@canoas4:~/ai/projetos$ npx create-next-app@latest condominio2-app
+✔ Would you like to use the recommended Next.js defaults? › No, customize settings
+✔ Would you like to use TypeScript? … No / Yes
+✔ Which linter would you like to use? › None
+✔ Would you like to use React Compiler? … No / Yes
+✔ Would you like to use Tailwind CSS? … No / Yes
+✔ Would you like your code inside a `src/` directory? … No / Yes
+✔ Would you like to use Cache Components? … No / Yes
+✔ Would you like to customize the import alias (`@/*` by default)? … No / Yes
+✔ What import alias would you like configured? … @/*
+✔ Would you like to include AGENTS.md to guide coding agents to write up-to-date Next.js code? … No / Yes
+✔ Would you like to help improve Next.js by letting agents prepare anonymized feedback for your review as you code? (Disable anytime with `experimental.agentFeedback: false`.) … No / Yes
+Creating a new Next.js app in /home/jo/ai/projetos/condominio2-app.
+
+Using npm.
+
+Initializing project with template: app-tw 
+
+
+Installing dependencies:
+- next
+- react
+- react-dom
+
+Installing devDependencies:
+- @tailwindcss/turbopack
+- @types/node
+- @types/react
+- @types/react-dom
+- babel-plugin-react-compiler
+- tailwindcss
+- typescript
+
+
+added 51 packages, and audited 52 packages in 18s
+
+10 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+Generating route types...
+✓ Types generated successfully
+
+Initialized a git repository.
+
+Success! Created condominio2-app at /home/jo/ai/projetos/condominio2-app
+Inside that directory, you can run several commands:
+
+  npm run dev
+    Starts the development server.
+
+  npm run build
+    Builds the app for production.
+
+  npm start
+    Runs the built app in production mode.
+
+We suggest that you begin by typing:
+
+  cd condominio2-app
+  npm run dev
+
+jo@canoas4:~/ai/projetos$ 
