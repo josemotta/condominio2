@@ -181,3 +181,49 @@ O identificador visível é #OC- mais um número sequencial, no formato da refer
 O comentário cancelado fica no banco com data de remoção e some da tela.
 A foto é jpeg, png ou webp, até 5 MB, num bucket privado.
 A lista pagina de 20 em 20. A sessão fica atrás de Suspense, porque o Cache Components já está ligado neste Next.js.
+
+---
+
+Ajusta o planejamento para tudo do banco de dados .sql, coloque na ordem dentro de uma pasta /supabase na raiz do projeto
+
+Vou tirar o schema do texto do plano e gravar o SQL, em ordem, em /supabase na raiz. Primeiro confiro o que o plano já define e as regras de Postgres que o projeto usa.
+
+O schema sai do texto do plano e vira SQL aplicável, na ordem, em /supabase. As transições de status e o cancelamento entram junto, porque também são regra do banco.
+
+-- Tipos usados por ocorrência e comentário.
+-- Aplicar uma vez, antes das tabelas.
+create type public.occurrence_category as enum (
+-- Morador. O e-mail gravado já vem sem espaço nas pontas e em minúsculas.
+-- Não há exclusão: a chave estrangeira das ocorrências usa on delete restrict.
+create function public.set_residents_updated_at()
+-- Ocorrência. Nasce pendente. opened_at não muda com status nem comentário.
+-- Autor morador exige resident_id. Autor administração exige resident_id nulo.
+create table public.occurrences (
+-- Comentário. Cancelar preenche removed_at. A interface só lê removed_at is null.
+-- Não há texto substituto. A linha permanece.
+create table public.comments (
+-- RLS ligado e forçado, sem policy.
+-- anon e authenticated não leem nem gravam. A service role passa por cima do RLS.
+-- A autorização da aplicação fica nas server actions, antes de usar a service role.
+-- Bucket privado da foto única da abertura.
+-- Sem policy em storage.objects: o browser não lê nem envia.
+-- A service role grava o arquivo e assina a URL do detalhe.
+-- Transições que a aplicação chama com a service role.
+-- Retorno nulo ou false significa que nenhuma linha mudou.
+-- A aplicação relê o registro e explica a recusa. Estas funções não devolvem o motivo.
+        ▼
+src/services                  ← regra, validação final, SQL, storage
+src/services                  ← regra e validação; grava chamando /supabase
+        │
+    format/
+supabase/migrations/
+supabase/                          # SQL do banco, na ordem dos prefixos 01 a 07
+```
+7. Migration única inicial, para as tabelas já nascerem completas e as specs seguintes não reabrirem o schema:
+7. Banco em `/supabase`, na raiz. Aplicar uma vez, nesta ordem, no SQL editor do Supabase ou via `psql`. As specs seguintes não reabrem o schema.
+Confirmação no alert-dialog: o comentário deixará de aparecer para todos. Confirmar faz `update ... set removed_at = now() where id = ? and removed_at is null` e o autor confere. Desistir não escreve. Segunda confirmação não acha linha visível: a conversa segue sem ele, sem erro assustador.
+Confirmação no alert-dialog: o comentário deixará de aparecer para todos. Confirmar chama `remove_comment` em `supabase/07_writes.sql`, com o id, o `author_kind` da sessão e o `resident_id` (nulo para a Administração). Desistir não chama a função. Retorno `false` na segunda confirmação: a conversa segue sem ele, sem erro assustador.
+Update condicional, numa statement só:
+A mudança chama `set_occurrence_status` em `supabase/07_writes.sql`. A função só aceita Pendente, Em Análise e Resolvido, só parte de um desses três, e não grava quando o destino é o status atual. Retorno nulo: reler o status. Se já está Cancelada, recusar e mostrar Cancelada. Se a gravação falhou por outro motivo, manter o status anterior e avisar que não foi possível atualizar.
+
+

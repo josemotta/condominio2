@@ -46,7 +46,7 @@ page.tsx (Server Component, dentro de Suspense)
   _data-access / _actions     ← finos, conhecem o ator daquela área
         │
         ▼
-src/services                  ← regra, validação final, SQL, storage
+src/services                  ← regra e validação; grava chamando /supabase
         │
         ▼
 Supabase Postgres + Storage   ← service role, RLS sem policy pública
@@ -110,7 +110,19 @@ src/
     session/staff.ts
     validation/
     format/
-supabase/migrations/
+```
+
+O banco fica na raiz, fora de `src/`:
+
+```text
+supabase/
+  01_enums.sql
+  02_residents.sql
+  03_occurrences.sql
+  04_comments.sql
+  05_rls.sql
+  06_storage.sql
+  07_writes.sql
 ```
 
 Cada rota com formulário ou lista segue:
@@ -178,60 +190,28 @@ APP_NAME=CondoManager
 
 `RESIDENT_SESSION_SECRET` com pelo menos 32 caracteres. A service role e o segredo do cookie não recebem prefixo `NEXT_PUBLIC_`.
 
-7. Migration única inicial, para as tabelas já nascerem completas e as specs seguintes não reabrirem o schema:
+7. Banco em `/supabase`, na raiz. Aplicar uma vez, nesta ordem, no SQL editor do Supabase ou via `psql`. As specs seguintes não reabrem o schema.
 
 ```text
-residents
-  id            bigint generated always as identity primary key
-  full_name     text not null
-  email         text not null
-  unit          text not null
-  phone         text not null
-  created_at    timestamptz not null default now()
-  updated_at    timestamptz not null default now()
-
-occurrences
-  id            bigint generated always as identity primary key
-  title         text not null
-  description   text not null
-  category      occurrence_category not null
-  location      text not null
-  status        occurrence_status not null default 'pendente'
-  photo_path    text
-  author_kind   author_kind not null
-  resident_id   bigint references residents (id)
-  opened_at     timestamptz not null default now()
-
-comments
-  id            bigint generated always as identity primary key
-  occurrence_id bigint not null references occurrences (id)
-  body          text not null
-  author_kind   author_kind not null
-  resident_id   bigint references residents (id)
-  created_at    timestamptz not null default now()
-  removed_at    timestamptz
+supabase/01_enums.sql       categorias, status e autoria
+supabase/02_residents.sql   morador, e-mail único, ordem alfabética, updated_at
+supabase/03_occurrences.sql ocorrência, checks, índices da lista e dos filtros
+supabase/04_comments.sql    comentário e índice dos visíveis (removed_at is null)
+supabase/05_rls.sql         RLS forçado, sem policy, revoke de anon e authenticated
+supabase/06_storage.sql     bucket privado occurrence-photos, 5 MB, jpeg/png/webp
+supabase/07_writes.sql      set_occurrence_status, cancel_occurrence, remove_comment
 ```
 
-Enums: `occurrence_category` (`manutencao`, `ruido`, `limpeza`), `occurrence_status` (`pendente`, `em_analise`, `resolvido`, `cancelada`), `author_kind` (`morador`, `administracao`).
+O que esses arquivos já garantem, e a aplicação não reimplementa em outra migration:
 
-Checks:
-
-- `char_length(btrim(title))` entre 1 e 120. Descrição e comentário até 2000. Local até 200.
-- Autor morador exige `resident_id`. Autor administração exige `resident_id` nulo. O mesmo check vale para comentário.
-- E-mail único em `lower(btrim(email))`. A aplicação grava o e-mail já sem espaço nas pontas e em minúsculas.
-
-Índices:
-
-- Único da expressão do e-mail.
-- `occurrences (opened_at desc, id desc)`.
-- `occurrences (status, category, opened_at desc, id desc)`.
-- `comments (occurrence_id, created_at)` parcial, `where removed_at is null`.
-
-RLS ligado nas três tabelas, sem policy para os papéis do browser. `revoke` de `anon` e `authenticated` em tabela e sequence.
-
-Bucket `occurrence-photos`, privado, sem policy pública. Tipos aceitos e limite de 5 MB também no bucket, como segunda barreira.
-
-Ordem da lista: `opened_at desc, id desc`. Mudar status ou comentar não mexe em `opened_at`.
+- E-mail único em `lower(btrim(email))`, gravado já normalizado.
+- Autor morador exige `resident_id`. Autor administração exige `resident_id` nulo. Vale para ocorrência e comentário.
+- Título até 120, descrição e comentário até 2000, local até 200, nome com pelo menos 3 caracteres, telefone com pelo menos 8 dígitos.
+- Lista em `opened_at desc, id desc`. Há índice para a lista inteira, para status, para categoria e para os dois juntos. Status e comentário não alteram `opened_at`.
+- Morador em ordem `pt-BR-x-icu`, desempate por id.
+- Chave estrangeira com `on delete restrict`. Não há SQL de exclusão de morador nem de ocorrência.
+- RLS ligado e forçado nas três tabelas, sem policy. `anon` e `authenticated` perdem grant em tabela e sequence. A service role continua passando.
+- Bucket `occurrence-photos` privado, sem policy pública.
 
 Pronto quando: o app sobe, a home deixa de ser o template, as duas entradas existem como páginas vazias no visual certo, e um request com a anon key não lê morador, ocorrência nem arquivo.
 
@@ -383,7 +363,7 @@ O comentário entra no fim, com o autor da sessão e `created_at`. Morador vê n
 
 Cancelar comentário só no comentário cujo autor é a sessão atual. O morador compara `resident_id`. O funcionário só cancela comentário `administracao`. O botão não aparece para o resto.
 
-Confirmação no alert-dialog: o comentário deixará de aparecer para todos. Confirmar faz `update ... set removed_at = now() where id = ? and removed_at is null` e o autor confere. Desistir não escreve. Segunda confirmação não acha linha visível: a conversa segue sem ele, sem erro assustador.
+Confirmação no alert-dialog: o comentário deixará de aparecer para todos. Confirmar chama `remove_comment` em `supabase/07_writes.sql`, com o id, o `author_kind` da sessão e o `resident_id` (nulo para a Administração). Desistir não chama a função. Retorno `false` na segunda confirmação: a conversa segue sem ele, sem erro assustador.
 
 Ocorrência Cancelada: sem campo, com a frase de que não é possível comentar. Comentários já publicados continuam. O autor ainda cancela o seu.
 
@@ -399,18 +379,7 @@ As ações ficam no detalhe. A lista só reflete o status.
 
 Controle do funcionário, visível apenas se o status atual é Pendente, Em Análise ou Resolvido: três opções, nunca Cancelada. Morador não vê esse controle. Escolher o status atual não grava.
 
-Update condicional, numa statement só:
-
-```text
-update occurrences
-   set status = $destino
- where id = $id
-   and status in ('pendente', 'em_analise', 'resolvido')
-   and $destino in ('pendente', 'em_analise', 'resolvido')
-   and status <> $destino
-```
-
-Zero linhas: reler o status. Se já está Cancelada, recusar e mostrar Cancelada. Se a gravação falhou por outro motivo, manter o status anterior e avisar que não foi possível atualizar.
+A mudança chama `set_occurrence_status` em `supabase/07_writes.sql`. A função só aceita Pendente, Em Análise e Resolvido, só parte de um desses três, e não grava quando o destino é o status atual. Retorno nulo: reler o status. Se já está Cancelada, recusar e mostrar Cancelada. Se a gravação falhou por outro motivo, manter o status anterior e avisar que não foi possível atualizar.
 
 Cancelar ocorrência:
 
@@ -418,18 +387,10 @@ Cancelar ocorrência:
 - Só o autor. Morador só a própria (`resident_id` da sessão). Funcionário só as de autoria Administração. Funcionário não cancela a do morador. Morador não cancela a de outro nem a da Administração.
 - Só se o status atual é Pendente ou Em Análise. Resolvida não mostra o botão.
 - O dialog explica: continua visível como Cancelada, não volta a ser tratada, não aceita comentário novo.
-- Desistir não grava.
-- Confirmar:
+- Desistir não chama a função.
+- Confirmar chama `cancel_occurrence` em `supabase/07_writes.sql`, com o id, o `author_kind` da sessão e o `resident_id` (nulo para a Administração). A função só grava se o status ainda é Pendente ou Em Análise e a autoria confere.
 
-```text
-update occurrences
-   set status = 'cancelada'
- where id = $id
-   and status in ('pendente', 'em_analise')
-   and autor confere
-```
-
-Zero linhas porque alguém já marcou Resolvido: recusar e mostrar Resolvido. Zero linhas porque já está Cancelada: mostrar Cancelada, sem voltar.
+Retorno nulo porque alguém já marcou Resolvido: recusar e mostrar Resolvido. Retorno nulo porque já está Cancelada: mostrar Cancelada, sem voltar.
 
 Cancelada não mostra controle de status nem Cancelar ocorrência. Texto, local, categoria, foto, identificador e comentários antigos permanecem. O campo de comentário novo some, como a Spec 07 já define.
 
@@ -444,7 +405,7 @@ Teste automático no que é regra pura, sem browser:
 - Normalização de e-mail.
 - Schemas Zod: limites, telefone com menos de 8 dígitos, categoria fora das três, foto com tipo errado.
 - Predicados de autorização: quem cancela ocorrência, quem cancela comentário, quem vê o controle de status.
-- A transição não é uma função solta que a action esquece de usar: o teste cobre a matriz Pendente, Em Análise, Resolvido e Cancelada, inclusive “mesmo status não muda” e “Cancelada não é destino do controle”.
+- A action de status chama `set_occurrence_status` e a de cancelar chama `cancel_occurrence`. O teste cobre a matriz Pendente, Em Análise, Resolvido e Cancelada, inclusive “mesmo status não muda” e “Cancelada não é destino do controle”.
 
 O aceite do PRD é de ponta a ponta. Ao fechar cada spec, percorrer os Dado/Quando/Então no navegador, na largura do dashboard e, na área do morador, numa largura de celular. Specs que compartilham lista, detalhe ou sessão pedem uma passada na outra área antes de seguir.
 
@@ -452,7 +413,7 @@ Não há suite de exclusão de morador: a ausência do botão e a ausência da a
 
 ## 14. Ordem de trabalho
 
-1. Preparação — tokens, Shadcn, clientes, migration, RLS, bucket, home com as duas portas.
+1. Preparação — tokens, Shadcn, clientes, SQL de `/supabase` na ordem `01` a `07`, home com as duas portas.
 2. Spec 01 — Acesso da administração.
 3. Spec 02 — Cadastro e edição de moradores.
 4. Spec 03 — Acesso do morador por e-mail.
