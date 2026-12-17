@@ -159,3 +159,25 @@ remote:      https://github.com/josemotta/condominio2/pull/new/sis-3-prd
 remote: 
 To github.com:josemotta/condominio2.git
  * [new branch]      sis-3-prd -> sis-3-prd
+
+--
+
+
+NOVO AGENTE
+plano de implementação
+crie o plano de implementação de nosso prd.md com atenção a cada detalhe....
+
+
+O plano de implementação está em docs/plano/gestao-ocorrencias.md. Ele segue as oito specs do PRD, na ordem em que elas dependem umas das outras.
+
+A preparação vem antes da Spec 01: tokens visuais, Shadcn, clientes do Supabase, migration, RLS e as duas portas na home. Em seguida, o acesso da administração, o cadastro de moradores, a entrada do morador pelo e-mail, a abertura, a lista, o detalhe, os comentários e, por último, o status e o cancelamento.
+
+O PRD não fixava o mecanismo. O plano fecha assim:
+
+O morador entra por um cookie assinado de 30 dias com o id dele, não pelo Supabase Auth. Trocar o e-mail no cadastro não derruba quem já está dentro.
+O funcionário entra pelo Supabase Auth, e a sessão só vale se o e-mail for o de ADMIN_EMAIL.
+Tabela e foto só são lidas no servidor, com a service role. O RLS fica ligado e sem policy para o browser.
+O identificador visível é #OC- mais um número sequencial, no formato da referência.
+O comentário cancelado fica no banco com data de remoção e some da tela.
+A foto é jpeg, png ou webp, até 5 MB, num bucket privado.
+A lista pagina de 20 em 20. A sessão fica atrás de Suspense, porque o Cache Components já está ligado neste Next.js.
