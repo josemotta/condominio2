@@ -131,3 +131,24 @@ não cheguei a usar... foi usado no curso
 
 Stack (alto nível)
 Vamos usar NextJS, Typescript, Tailwind, ShadcnUI, Supabase para auth, database e storage, tanstack query para trabalhar com dados assíncronos e ter cache, revalidate e melhorar UI
+
+
+===================
+Autenticação Github usando SSH já configurado no laptop
+
+git remote set-url origin git@github.com:josemotta/condominio2.git
+
+git push origin sis-3-prd 
+Enumerating objects: 14, done.
+Counting objects: 100% (14/14), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (13/13), done.
+Writing objects: 100% (13/13), 187.94 KiB | 1.53 MiB/s, done.
+Total 13 (delta 3), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (3/3), completed with 1 local object.
+remote: 
+remote: Create a pull request for 'sis-3-prd' on GitHub by visiting:
+remote:      https://github.com/josemotta/condominio2/pull/new/sis-3-prd
+remote: 
+To github.com:josemotta/condominio2.git
+ * [new branch]      sis-3-prd -> sis-3-prd
