@@ -1,7 +1,7 @@
 # PRD — Gestão de Ocorrências do Condomínio
 
 > Tipo: PRD inicial · Data: 2026-12-17
-> **Status:** Aguardando implementação
+> **Status:** Implementada
 >
 > <!-- Valores possíveis: "Aguardando implementação" | "Implementada". Atualize para "Implementada" quando todas as specs estiverem concluídas. -->
 

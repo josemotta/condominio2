@@ -226,4 +226,16 @@ Confirmação no alert-dialog: o comentário deixará de aparecer para todos. Co
 Update condicional, numa statement só:
 A mudança chama `set_occurrence_status` em `supabase/07_writes.sql`. A função só aceita Pendente, Em Análise e Resolvido, só parte de um desses três, e não grava quando o destino é o status atual. Retorno nulo: reler o status. Se já está Cancelada, recusar e mostrar Cancelada. Se a gravação falhou por outro motivo, manter o status anterior e avisar que não foi possível atualizar.
 
+-----
+BUILD
 
+A gestão de ocorrências está implementada, da entrada das duas áreas até comentário, status e cancelamento. O PRD passou para Implementada.
+
+A home abre as duas portas. O funcionário entra em /admin/entrar com e-mail e senha, desde que o e-mail seja o de ADMIN_EMAIL. O morador entra em /morador/entrar só com o e-mail cadastrado. Sem o cookie da área, /admin e /morador voltam para a entrada correspondente.
+
+Para usar com dados de verdade:
+
+Copie env.example para .env.local e preencha a URL, a anon key, a service role, ADMIN_EMAIL e RESIDENT_SESSION_SECRET (pelo menos 32 caracteres).
+Aplique os arquivos de supabase/01_enums.sql a supabase/07_writes.sql, nessa ordem, no SQL editor do Supabase.
+Crie a conta do funcionário no Supabase Auth com o mesmo e-mail de ADMIN_EMAIL. A senha não fica no repositório. O primeiro morador nasce em Cadastro de Moradores.
+O build de produção passou. Os testes de regra (e-mail, limites, foto, quem cancela e a matriz de status) passaram. No navegador, a home, a validação dos formulários de entrada e o redirecionamento sem sessão estão ok. O fluxo com banco e foto depende das credenciais do Supabase, que ainda não estão no ambiente.
