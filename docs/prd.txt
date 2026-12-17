@@ -134,7 +134,14 @@ Vamos usar NextJS, Typescript, Tailwind, ShadcnUI, Supabase para auth, database 
 
 
 ===================
-Autenticação Github usando SSH já configurado no laptop
+Autenticação Github, usando SSH que já está configurado no laptop.
+
+The alternative is actually to use SSH for authentication. That way you will avoid having to type your password all the time; and since it already seems to work, that’s what you should be using. 
+To do that, you need to change your remote URL though, so Git knows that it needs to connect via SSH. The format is then this: git@github.com:username/repository.
+To update your URL use this command:
+
+git remote set-url origin git@github.com:username/repository
+
 
 git remote set-url origin git@github.com:josemotta/condominio2.git
 
