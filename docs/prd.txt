@@ -1,0 +1,133 @@
+Vamos criar um sistema web para resolver problema do condominio, para moradores poderem fazer cadastro de ocorrência com categoria, local, foto opcional, listar ocorrências, filtrar por status e categoria.
+Moradores ao acessar a ocorrência poderia também adicionar comentário abaixo dela.
+Podemos cadastrar moradores com nome completo, email, bloco/apartamento, telefone sem necessidade de senha.
+
+Área do dashboard vai ser usada apenas por funcionários do condomínio, também vamos ter um link para moradores acessarem com seu email e com isso visualizar as ocorrências, e poder abrir nova ocorrência, acessar detalhes de uma ocorrência, adicionar comentário nela.
+
+---------------
+
+Detectei o modo inicial: o repositório ainda é o Next.js padrão do create-next-app, sem funcionalidade de condomínio e sem PRD em docs/prd/. O que você descreveu é o produto do zero. Confirma que seguimos com um PRD inicial?
+
+O que já entendi como decidido:
+
+O morador abre uma ocorrência com categoria, local e foto opcional.
+Ele lista ocorrências e filtra por status e categoria.
+No detalhe, dá para acrescentar um comentário.
+O cadastro do morador tem nome completo, e-mail, bloco/apartamento e telefone, sem senha.
+Existem duas áreas: o dashboard, só para funcionários, e o acesso do morador pelo e-mail.
+Antes de escrever o documento, preciso fechar quatro pontos. Em cada um, a primeira opção é a que eu usaria se você não tiver preferência.
+
+1. O que o morador enxerga
+
+A) Só as ocorrências que ele mesmo abriu.
+B) Todas as ocorrências do condomínio, e qualquer morador pode comentar.
+C) Todas as ocorrências, mas só o autor e o funcionário comentam.
+2. Status
+
+O mock em docs/screen.png mostra Pendente, Em Análise e Resolvido.
+
+A) Esses três. A ocorrência nasce Pendente e só o funcionário muda o status.
+B) Outra lista. Me diga os status e quem pode alterá-los.
+3. Acesso
+
+Morador: informa o e-mail já cadastrado e entra, sem senha.
+Funcionário: entra com e-mail e senha, em um acesso separado do morador.
+Confirma, ou o funcionário também entra sem senha?
+
+4. Recorte desta entrega
+
+O mock também mostra números no dashboard, Configurações, busca no topo, sino e Suporte. Proponho deixar isso de fora agora e entregar só:
+
+cadastro de moradores, feito pelo funcionário
+ocorrências: criar, listar, filtrar, ver detalhe, comentar e anexar foto opcional
+acesso do morador pelo e-mail
+área do funcionário para acompanhar e mudar o status
+Categorias fixas neste recorte: Manutenção, Ruído e Limpeza, como no mock. O funcionário também pode abrir ocorrência e comentar.
+
+Confirma esse recorte, ou quer incluir alguma parte do mock?
+
+------------------------
+
+Suas decisões ficaram assim: o morador vê todas as ocorrências do condomínio e qualquer morador pode comentar; o status nasce Pendente e só o funcionário muda entre Pendente, Em Análise e Resolvido; o morador entra só com o e-mail cadastrado e o funcionário entra com e-mail e senha; o recorte fica em moradores, ocorrências, comentários e foto opcional.
+
+Com isso, local, texto, foto e comentários de qualquer ocorrência ficam visíveis para todo morador cadastrado. Quem souber o e-mail de um morador entra como ele. Para este recorte, trato isso como limitação aceita.
+
+Falta confirmar o pacote abaixo. Se algo divergir, ajuste só o ponto.
+
+Ocorrência
+
+Obrigatórios: título, descrição, categoria e local.
+Foto: no máximo uma, opcional, enviada na abertura.
+Categorias fixas: Manutenção, Ruído e Limpeza.
+O autor é quem abriu, morador ou funcionário.
+O funcionário muda o status entre os três, nos dois sentidos.
+Comentário é um texto, permitido em qualquer status, feito por morador ou funcionário.
+Neste recorte ninguém edita nem apaga ocorrência ou comentário.
+Moradores
+
+Só o funcionário cadastra e edita.
+O e-mail é único e é a chave de entrada.
+E-mail desconhecido recebe o aviso para procurar a administração.
+O morador não se cadastra sozinho e o cadastro não é apagado.
+Funcionário
+
+Uma conta inicial de administração, com e-mail e senha.
+Sem tela para cadastrar outros funcionários.
+Um único condomínio.
+Fluxo do morador: informa o e-mail, vê a lista, filtra por status e categoria, abre o detalhe para comentar ou registra uma nova ocorrência, que nasce Pendente.
+
+Fluxo do funcionário: entra com e-mail e senha, cadastra ou edita morador, acompanha a lista, muda o status, comenta e também pode abrir ocorrência.
+
+Stack: o projeto já tem Next.js, TypeScript e Tailwind. Para o login do funcionário, os dados e a foto, proponho Supabase (autenticação do funcionário, banco e armazenamento da imagem). O morador continua entrando pela consulta do e-mail cadastrado.
+
+Confirma este pacote e a stack?
+
+---------------
+
+O restante do pacote e a stack com Supabase seguem valendo. A regra de “ninguém apaga” muda só neste ponto: o autor pode cancelar a ocorrência ou o comentário que ele mesmo criou. Funcionário não cancela o que o morador abriu, e morador não cancela o que outra pessoa abriu.
+
+“Cancelar” ainda pode significar coisas diferentes. A primeira opção de cada item é a que eu usaria.
+
+1. Ocorrência cancelada
+
+A) Passa ao status Cancelada, continua na lista e no filtro, os comentários já feitos permanecem visíveis e ninguém comenta de novo. Não volta para Pendente, Em Análise ou Resolvido.
+B) Some para todo mundo.
+C) O autor pode cancelar em qualquer status, inclusive Resolvido, e a ocorrência segue a opção A.
+Na opção A, o cancelamento vale enquanto a ocorrência está Pendente ou Em Análise. Resolvida não se cancela.
+
+2. Comentário cancelado
+
+A) Deixa de aparecer para todo mundo. A ocorrência continua.
+B) Continua visível, com o texto substituído por “comentário cancelado”.
+Confirma A e A, ou ajusta o ponto?
+
+Confirmo A e A
+
+
+-----------------
+
+O pacote está fechado. Vou registrar o PRD inicial com o cancelamento do autor: a ocorrência vai para Cancelada e o comentário deixa de aparecer.
+
+As regras estão fechadas, inclusive o cancelamento. Vou gravar o PRD inicial em docs/prd/.
+
+# PRD — Gestão de Ocorrências do Condomínio
+> Tipo: PRD inicial · Data: 2026-12-17
+> **Status:** Aguardando implementação
+O PRD inicial está em docs/prd/gestao-ocorrencias-condominio.md, com status Aguardando implementação.
+
+O recorte ficou em três fases:
+
+Acesso e moradores — entrada da administração com senha, cadastro e edição de moradores, entrada do morador pelo e-mail.
+Ocorrências — abertura com uma foto opcional, lista com filtro por status e categoria, detalhe.
+Acompanhamento — comentários e o ciclo Pendente, Em Análise, Resolvido e Cancelada.
+O cancelamento que você confirmou está assim: o autor cancela a própria ocorrência só enquanto ela está Pendente ou Em Análise; ela continua visível como Cancelada, sem volta e sem comentário novo. O comentário cancelado some para todo mundo.
+
+Também registrei quatro comportamentos que fecham o fluxo: Sair encerra a identificação, a mudança de status e o cancelamento acontecem no detalhe, cancelar pede confirmação, e e-mail e telefone do morador ficam só no cadastro da administração.
+
+
+
+-----------------
+não cheguei a usar... foi usado no curso
+
+Stack (alto nível)
+Vamos usar NextJS, Typescript, Tailwind, ShadcnUI, Supabase para auth, database e storage, tanstack query para trabalhar com dados assíncronos e ter cache, revalidate e melhorar UI
