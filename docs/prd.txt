@@ -127,7 +127,7 @@ Também registrei quatro comportamentos que fecham o fluxo: Sair encerra a ident
 
 
 -----------------
-não cheguei a usar... foi usado no curso
+... foi usado no curso  ... adicionei manualmente no prd
 
 Stack (alto nível)
 Vamos usar NextJS, Typescript, Tailwind, ShadcnUI, Supabase para auth, database e storage, tanstack query para trabalhar com dados assíncronos e ter cache, revalidate e melhorar UI
