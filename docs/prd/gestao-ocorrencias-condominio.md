@@ -126,14 +126,16 @@ Colocar no ar, para um único condomínio, o caminho completo: cadastrar morador
 ## 10. Stack
 
 - Next.js, TypeScript e Tailwind, já presentes no projeto.
+- Shadcn/ui componentes de interface.
 - Supabase para a autenticação do funcionário, a guarda dos dados e o armazenamento da foto.
+- TanStack Query busca, cache e revalidação dos dados na interface, para a lista, o detalhe e os formulários refletirem mudanças sem a tela parecer travada ou desatualizada.
 - O morador não usa senha: a entrada consulta o e-mail cadastrado.
 - Interface no padrão visual do projeto e formulários validados antes de gravar.
 - Textos da interface em português.
 
 ## 11. Justificativa da stack
 
-O projeto já nasce em Next.js com TypeScript e Tailwind. Supabase cobre, num serviço só, o login do funcionário, os dados do condomínio e a foto, na proporção de um condomínio e uma conta de administração. A entrada do morador fica na regra do e-mail cadastrado, sem transformar o morador em conta com senha.
+O projeto já nasce em Next.js com TypeScript e Tailwind. Supabase cobre, num serviço só, o login do funcionário, os dados do condomínio e a foto, na proporção de um condomínio e uma conta de administração. Shadcn/ui encaiza no padrão de interface do projeto, desde que siga o 'docs/DESIGN.md' e o layout do dashboard descrito neste PRD - não o tema genérico da biblioteca. TanStack Query entra porque a área do morador e o dashboard dependem de listas de detalhes que mudam (status, comentários, filtros) e precisam de cache e revalidação para a interface permanecer coerente depois de criar, editar, comentar ou excluir. A entrada do morador fica na regra do e-mail cadastrado, sem transformar o morador em conta com senha.
 
 ## 12. Fases de construção
 
