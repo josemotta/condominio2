@@ -238,4 +238,7 @@ Para usar com dados de verdade:
 Copie env.example para .env.local e preencha a URL, a anon key, a service role, ADMIN_EMAIL e RESIDENT_SESSION_SECRET (pelo menos 32 caracteres).
 Aplique os arquivos de supabase/01_enums.sql a supabase/07_writes.sql, nessa ordem, no SQL editor do Supabase.
 Crie a conta do funcionário no Supabase Auth com o mesmo e-mail de ADMIN_EMAIL. A senha não fica no repositório. O primeiro morador nasce em Cadastro de Moradores.
-O build de produção passou. Os testes de regra (e-mail, limites, foto, quem cancela e a matriz de status) passaram. No navegador, a home, a validação dos formulários de entrada e o redirecionamento sem sessão estão ok. O fluxo com banco e foto depende das credenciais do Supabase, que ainda não estão no ambiente.
+
+O build de produção passou. Os testes de regra (e-mail, limites, foto, quem cancela e a matriz de status) passaram.
+No navegador, a home, a validação dos formulários de entrada e o redirecionamento sem sessão estão ok.
+O fluxo com banco e foto depende das credenciais do Supabase, que ainda não estão no ambiente.
