@@ -259,8 +259,8 @@ supabase project URL:  https://fptycdcekyfbgfesrqzv.supabase.co/rest/v1/
 supabase API keys - cria nova: anonkey -> sb_publishable_YskE6Ar7JFMCZVZiyCKuHA_5phspNqk
 .env NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_YskE6Ar7JFMCZVZiyCKuHA_5phspNqk
 
-supabase secret - nextjs_secret -> sb_secret_JK4J3hy12JdpjFWcd7_pNA_Oj_UQMRu
-.env SUPABASE_SERVICE_ROLE_KEY=sb_secret_JK4J3hy12JdpjFWcd7_pNA_Oj_UQMRu
+supabase secret - nextjs_secret -> sb_secret_...UQMRu (não pode aparecer aqui)
+.env SUPABASE_SERVICE_ROLE_KEY=sb_secret_...UQMRu
 
 - essa service role NÃO PODE SER VAZADA EM AMBIENTE CLIENT!!
 - as outras duas de cima são chaves públicas mesmo
