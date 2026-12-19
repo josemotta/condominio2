@@ -242,3 +242,29 @@ Crie a conta do funcionário no Supabase Auth com o mesmo e-mail de ADMIN_EMAIL.
 O build de produção passou. Os testes de regra (e-mail, limites, foto, quem cancela e a matriz de status) passaram.
 No navegador, a home, a validação dos formulários de entrada e o redirecionamento sem sessão estão ok.
 O fluxo com banco e foto depende das credenciais do Supabase, que ainda não estão no ambiente.
+
+-----
+preenchendo arquivo .env
+
+MD5 hash generator - www.md5hashgenerator.com
+hash text: sujeitocondominio
+md5: 448c263d5c18336714a304e255f04ecb
+.env RESIDENT_SESSION_SECRET=448c263d5c18336714a304e255f04ecb
+
+supabase - settings
+
+supabase project URL:  https://fptycdcekyfbgfesrqzv.supabase.co/rest/v1/
+.env NEXT_PUBLIC_SUPABASE_URL=https://fptycdcekyfbgfesrqzv.supabase.co
+
+supabase API keys - cria nova: anonkey -> sb_publishable_YskE6Ar7JFMCZVZiyCKuHA_5phspNqk
+.env NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_YskE6Ar7JFMCZVZiyCKuHA_5phspNqk
+
+supabase secret - nextjs_secret -> sb_secret_JK4J3hy12JdpjFWcd7_pNA_Oj_UQMRu
+.env SUPABASE_SERVICE_ROLE_KEY=sb_secret_JK4J3hy12JdpjFWcd7_pNA_Oj_UQMRu
+
+- essa service role NÃO PODE SER VAZADA EM AMBIENTE CLIENT!!
+- as outras duas de cima são chaves públicas mesmo
+
+Faltou primeiro usuario incluido no supabase:
+.env ADMIN_EMAIL=jose@jose.com
+
