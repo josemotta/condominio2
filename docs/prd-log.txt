@@ -300,3 +300,16 @@ docs/architecture.md — stack, pastas, sessões, RLS, SQL e limite de 6 MB da f
 README.md — instalação, variáveis, ordem do SQL, conta de ADMIN_EMAIL e rotas
 
 project-overview: foi retirado ## Fora deste recorte -- para não interferir depois na IA
+
+---
+/setup-pre-commit vamos configurar o commit convencional e husky no projeto
+
+Husky, Prettier e o commit convencional estão ativos no repositório.
+
+No pre-commit, o Git agora:
+
+formata os arquivos staged com Prettier
+roda npm test
+No commit-msg, o commitlint exige o formato convencional, por exemplo feat: ..., fix: ... ou chore: ....
+
+O hook passou no commit 7cd0db7. O projeto ainda não tem script typecheck, então essa etapa ficou de fora. Se quiser, posso adicionar tsc --noEmit e ligá-la no pre-commit.
