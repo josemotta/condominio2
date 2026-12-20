@@ -248,16 +248,16 @@ preenchendo arquivo .env
 
 MD5 hash generator - www.md5hashgenerator.com
 hash text: sujeitocondominio
-md5: 448c263d5c18336714a304e255f04ecb
-.env RESIDENT_SESSION_SECRET=448c263d5c18336714a304e255f04ecb
+md5: 448c263d5...04ecb
+.env RESIDENT_SESSION_SECRET=448c263d5....04ecb
 
 supabase - settings
 
-supabase project URL:  https://fptycdcekyfbgfesrqzv.supabase.co/rest/v1/
-.env NEXT_PUBLIC_SUPABASE_URL=https://fptycdcekyfbgfesrqzv.supabase.co
+supabase project URL:  https://fpty....supabase.co/rest/v1/
+.env NEXT_PUBLIC_SUPABASE_URL=https://fpty....supabase.co
 
-supabase API keys - cria nova: anonkey -> sb_publishable_YskE6Ar7JFMCZVZiyCKuHA_5phspNqk
-.env NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_YskE6Ar7JFMCZVZiyCKuHA_5phspNqk
+supabase API keys - cria nova: anonkey -> sb_publishable_...Nqk
+.env NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_.....Nqk
 
 supabase secret - nextjs_secret -> sb_secret_...UQMRu (não pode aparecer aqui)
 .env SUPABASE_SERVICE_ROLE_KEY=sb_secret_...UQMRu
@@ -268,3 +268,16 @@ supabase secret - nextjs_secret -> sb_secret_...UQMRu (não pode aparecer aqui)
 Faltou primeiro usuario incluido no supabase:
 .env ADMIN_EMAIL=jose@jose.com
 
+---
+A Supabase Project Secret Key has been revoked
+
+A recent scan found a valid secret key for your Supabase project, Condominio2 (fptycdcekyfbgfesrqzv), accessible to unauthorized third-parties. We have revoked it to protect your data from unauthorized access, and as a consequence, any app using this key won't be able to authenticate to your Supabase Project.
+
+    Secret key name: nextjs_secret
+    Secret key prefix: sb_secret_JK4J3
+    Location: this log file exposed it
+
+---
+2026.12.20
+rotated nextjs_secret -> SUPABASE_SERVICE_ROLE_KEY
+.env only now
