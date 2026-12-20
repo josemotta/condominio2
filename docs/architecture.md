@@ -107,6 +107,4 @@ Cobre e-mail, schemas, predicados de autorização e transições de status. Nã
 ## Documentos relacionados
 
 - [project-overview.md](project-overview.md) — o que o produto faz
-- [prd/gestao-ocorrencias-condominio.md](prd/gestao-ocorrencias-condominio.md) — regras de negócio
-- [plano/gestao-ocorrencias.md](plano/gestao-ocorrencias.md) — plano de implementação
 - [DESIGN.md](DESIGN.md) — linguagem visual
