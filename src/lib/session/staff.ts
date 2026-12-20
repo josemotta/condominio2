@@ -1,5 +1,5 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { createAuthClient } from "@/lib/supabase/server";
 import { normalizeEmail } from "@/lib/validation/email";
 
@@ -14,7 +14,8 @@ export async function getStaffEmail(): Promise<string | null> {
     const email = normalizeEmail(data.user.email);
     if (email !== normalizeEmail(adminEmail)) return null;
     return email;
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return null;
   }
 }

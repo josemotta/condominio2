@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { firstParam, parseListQuery } from "@/lib/filters";
 import { rethrowRedirect } from "@/lib/redirect";
 import { ResidentOccurrenceList } from "./_components/content";
@@ -5,7 +7,19 @@ import { getResidentOccurrenceList } from "./_data-access/get-list";
 
 export const metadata = { title: "Ocorrências" };
 
-export default async function Page({
+export default function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <Suspense fallback={<Skeleton className="h-48 w-full" />}>
+      <ResidentOccurrenceListPage searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ResidentOccurrenceListPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

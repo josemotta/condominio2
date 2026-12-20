@@ -1,7 +1,8 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getIronSession, type SessionOptions } from "iron-session";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { asId } from "@/lib/domain";
 
 export type ResidentSessionData = {
@@ -30,6 +31,8 @@ function sessionOptions(): SessionOptions {
 }
 
 export async function getResidentSession() {
+  // Session cookie parsing can read the current time. io() keeps that off the prerender.
+  await io();
   return getIronSession<ResidentSessionData>(await cookies(), sessionOptions());
 }
 
@@ -37,7 +40,8 @@ export async function readResidentId(): Promise<number | null> {
   try {
     const session = await getResidentSession();
     return asId(session.residentId);
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return null;
   }
 }

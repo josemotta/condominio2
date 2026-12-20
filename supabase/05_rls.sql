@@ -18,3 +18,13 @@ revoke all on table public.comments from anon, authenticated;
 revoke all on sequence public.residents_id_seq from anon, authenticated;
 revoke all on sequence public.occurrences_id_seq from anon, authenticated;
 revoke all on sequence public.comments_id_seq from anon, authenticated;
+
+-- A aplicação lê e grava só no servidor, com a service role.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.residents to service_role;
+grant select, insert, update, delete on table public.occurrences to service_role;
+grant select, insert, update, delete on table public.comments to service_role;
+
+grant usage, select on sequence public.residents_id_seq to service_role;
+grant usage, select on sequence public.occurrences_id_seq to service_role;
+grant usage, select on sequence public.comments_id_seq to service_role;

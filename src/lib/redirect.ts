@@ -1,11 +1,5 @@
+import { unstable_rethrow } from "next/navigation";
+
 export function rethrowRedirect(error: unknown): void {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "digest" in error &&
-    typeof error.digest === "string" &&
-    error.digest.startsWith("NEXT_REDIRECT")
-  ) {
-    throw error;
-  }
+  unstable_rethrow(error);
 }

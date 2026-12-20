@@ -281,3 +281,11 @@ A recent scan found a valid secret key for your Supabase project, Condominio2 (f
 2026.12.20
 rotated nextjs_secret -> SUPABASE_SERVICE_ROLE_KEY
 .env only now
+
+---
+rodando ok, com agent a corrigir bugs:
+
+- criou supabase/08_service_role_grants
+
+- A foto de até 5 MB agora entra na ocorrência. O Next.js limitava o corpo da Server Action a 1 MB, e o envio da imagem estourava esse teto antes da validação do app.
+- O limite passou para 6 MB, com folga para o multipart.

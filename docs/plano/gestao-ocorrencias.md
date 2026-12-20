@@ -197,9 +197,10 @@ supabase/01_enums.sql       categorias, status e autoria
 supabase/02_residents.sql   morador, e-mail único, ordem alfabética, updated_at
 supabase/03_occurrences.sql ocorrência, checks, índices da lista e dos filtros
 supabase/04_comments.sql    comentário e índice dos visíveis (removed_at is null)
-supabase/05_rls.sql         RLS forçado, sem policy, revoke de anon e authenticated
+supabase/05_rls.sql         RLS forçado, sem policy, revoke de anon e authenticated, grant da service role
 supabase/06_storage.sql     bucket privado occurrence-photos, 5 MB, jpeg/png/webp
 supabase/07_writes.sql      set_occurrence_status, cancel_occurrence, remove_comment
+supabase/08_service_role_grants.sql  grant da service role, se 05 já tinha sido aplicado sem isso
 ```
 
 O que esses arquivos já garantem, e a aplicação não reimplementa em outra migration:
@@ -210,7 +211,7 @@ O que esses arquivos já garantem, e a aplicação não reimplementa em outra mi
 - Lista em `opened_at desc, id desc`. Há índice para a lista inteira, para status, para categoria e para os dois juntos. Status e comentário não alteram `opened_at`.
 - Morador em ordem `pt-BR-x-icu`, desempate por id.
 - Chave estrangeira com `on delete restrict`. Não há SQL de exclusão de morador nem de ocorrência.
-- RLS ligado e forçado nas três tabelas, sem policy. `anon` e `authenticated` perdem grant em tabela e sequence. A service role continua passando.
+- RLS ligado e forçado nas três tabelas, sem policy. `anon` e `authenticated` perdem grant em tabela e sequence. A service role recebe `select`, `insert`, `update` e `delete` nas três tabelas. Sem esse grant, a lista falha com `permission denied`.
 - Bucket `occurrence-photos` privado, sem policy pública.
 
 Pronto quando: o app sobe, a home deixa de ser o template, as duas entradas existem como páginas vazias no visual certo, e um request com a anon key não lê morador, ocorrência nem arquivo.

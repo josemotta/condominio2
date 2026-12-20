@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/lib/action-result";
 import { detailPath, type Area } from "@/lib/domain";
 import { CATEGORY_LABEL } from "@/lib/format/display";
+import { rethrowRedirect } from "@/lib/redirect";
 import { checkPhoto } from "@/lib/validation/photo";
 import { occurrenceSchema, type OccurrenceInput } from "@/lib/validation/schemas";
 
@@ -62,21 +63,26 @@ export function OccurrenceForm({
     formData.set("location", values.location);
     if (file) formData.set("photo", file);
 
-    const result = await action(formData);
-    if (!result.success) {
-      if (result.errors) {
-        for (const [key, messages] of Object.entries(result.errors)) {
-          if (key === "title" || key === "description" || key === "category" || key === "location") {
-            form.setError(key, { message: messages[0] });
+    try {
+      const result = await action(formData);
+      if (!result.success) {
+        if (result.errors) {
+          for (const [key, messages] of Object.entries(result.errors)) {
+            if (key === "title" || key === "description" || key === "category" || key === "location") {
+              form.setError(key, { message: messages[0] });
+            }
           }
         }
+        setFormError(result.message);
+        return;
       }
-      setFormError(result.message);
-      return;
-    }
 
-    router.push(detailPath(area, result.data.id));
-    router.refresh();
+      router.push(detailPath(area, result.data.id));
+      router.refresh();
+    } catch (error) {
+      rethrowRedirect(error);
+      setFormError("Não foi possível abrir a ocorrência.");
+    }
   }
 
   const pending = form.formState.isSubmitting;
