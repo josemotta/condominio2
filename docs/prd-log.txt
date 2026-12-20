@@ -292,3 +292,9 @@ rodando ok, com agent a corrigir bugs:
 
 ---
 documentation-writer
+
+A documentação de onboarding agora descreve o app real.
+
+docs/project-overview.md — o que morador e administração fazem, regras da ocorrência e o que ficou de fora
+docs/architecture.md — stack, pastas, sessões, RLS, SQL e limite de 6 MB da foto
+README.md — instalação, variáveis, ordem do SQL, conta de ADMIN_EMAIL e rotas
