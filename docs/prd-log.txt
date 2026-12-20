@@ -289,3 +289,6 @@ rodando ok, com agent a corrigir bugs:
 
 - A foto de até 5 MB agora entra na ocorrência. O Next.js limitava o corpo da Server Action a 1 MB, e o envio da imagem estourava esse teto antes da validação do app.
 - O limite passou para 6 MB, com folga para o multipart.
+
+---
+documentation-writer
