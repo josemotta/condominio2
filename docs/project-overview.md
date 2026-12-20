@@ -52,8 +52,5 @@ A ocorrência nasce Pendente. Cancelada é definitiva, continua na lista e não 
 
 A lista mostra 20 itens por página (`pagina` na URL). O filtro usa `status` e `categoria`. Datas seguem `America/Sao_Paulo`.
 
-## Fora deste recorte
-
-Senha do morador, auto-cadastro, exclusão de morador, edição da ocorrência depois de aberta, segunda foto, busca por texto, avisos, e outros módulos prediais. O recorte completo está em [prd/gestao-ocorrencias-condominio.md](prd/gestao-ocorrencias-condominio.md).
 
 Para subir o ambiente, veja o [README](../README.md). Para camadas e stack, veja [architecture.md](architecture.md).
