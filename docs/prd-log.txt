@@ -313,3 +313,16 @@ roda npm test
 No commit-msg, o commitlint exige o formato convencional, por exemplo feat: ..., fix: ... ou chore: ....
 
 O hook passou no commit 7cd0db7. O projeto ainda não tem script typecheck, então essa etapa ficou de fora. Se quiser, posso adicionar tsc --noEmit e ligá-la no pre-commit.
+---
+
+21/12/2026
+
+A correção do campo de comentário foi reaplicada na branch sis-4-bui, commitada e enviada para o GitHub.
+
+Commit: d4515cf — fix: clear comment field after publishing
+Remoto: origin/sis-4-bui
+
+git checkout main
+git pull origin main
+git merge sis-4-bui
+git push origin main
