@@ -326,3 +326,51 @@ git checkout main
 git pull origin main
 git merge sis-4-bui
 git push origin main
+
+---
+novo prd?
+
+A regra nova está fechada: o autor continua cancelando o próprio comentário, mas só enquanto a ocorrência está Pendente ou Em Análise.
+
+Decisões fechadas
+
+Não é feature nova. O cancelamento atual permanece: confirmação, o comentário some para todos, a linha fica no banco com removed_at.
+Só o autor cancela o próprio comentário. Vale para morador e Administração, nas duas áreas.
+Cancelar só em Pendente e Em Análise. Em Resolvida e Cancelada o botão some e o texto do comentário continua visível.
+Resolvida continua aceitando comentário novo. Cancelada continua sem comentário novo e com a mensagem atual.
+Se o funcionário reabrir Resolvida para Pendente ou Em Análise, o cancelamento volta, porque vale o status atual.
+Corrida: se o status mudar antes da confirmação, a ação é recusada, o comentário permanece, o detalhe atualiza e aparece “Não é possível cancelar o comentário neste status.”
+Atualizar docs/prd/gestao-ocorrencias-condominio.md e docs/project-overview.md junto com o comportamento.
+Trade-offs aceitos
+
+Comentar e cancelar deixam de ter o mesmo critério. Resolvida ainda conversa, mas o que já foi dito não se retira enquanto estiver Resolvida.
+Depois de resolvida, corrigir ou retirar um comentário exige o funcionário reabrir a ocorrência.
+Fora de escopo
+
+Exclusão física da linha.
+Administração cancelar comentário de morador, ou o inverso.
+Editar texto de comentário.
+Mudar a regra de comentário novo, salvo o que já vale em Cancelada.
+Atualizar docs/architecture.md, o plano histórico ou o README, salvo se você pedir.
+Próximo passo O recorte é pequeno: predicado de autorização, recusa no servidor, botão no detalhe, testes e os dois documentos. Dá para implementar direto, sem /prd-generator.
+
+Fechamos ou ainda tem ramo aberto?
+
+O recorte está fechado e não há conflito novo além da regra antiga de cancelar comentário em qualquer status. Vou gravar o PRD da feature com esse comportamento.
+O PRD da feature está em docs/prd/feature-cancelar-comentario-por-status.md, com status Aguardando implementação.
+
+Ele registra o recorte confirmado: o autor só cancela o próprio comentário em Pendente e Em Análise; Resolvida continua aceitando comentário novo; Cancelada bloqueia comentário novo e cancelamento; reabrir Resolvida devolve a ação; a recusa usa a frase “Não é possível cancelar o comentário neste status.”
+
+A entrega ficou em duas specs: primeiro o comportamento no detalhe, depois o alinhamento de docs/project-overview.md e do PRD inicial.
+
+--
+O PRD da feature continua em docs/prd/feature-cancelar-comentario-por-status.md. Ele tinha sumido do disco; restaurei o mesmo arquivo e não o removi.
+
+O plano de implementação está em docs/plano/feature-cancelar-comentario-por-status.md.
+
+A ordem prevista é:
+
+SQL novo em supabase/09_remove_comment_status.sql, para a gravação recusar Resolvida e Cancelada mesmo numa confirmação atrasada.
+Predicado, detalhe, serviço e diálogo da Spec 01, nas duas áreas.
+Spec 02: alinhar docs/project-overview.md e o PRD inicial.
+O cancelamento atual permanece. Resolvida continua aceitando comentário novo.
