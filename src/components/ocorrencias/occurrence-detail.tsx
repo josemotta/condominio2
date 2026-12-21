@@ -80,14 +80,19 @@ export function OccurrenceDetailScreen({
     occurrenceId: number;
     body: string;
   }) => Promise<ActionResult<{ id: number }>>;
-  removeCommentAction: (input: { commentId: number }) => Promise<ActionResult<{ removed: boolean }>>;
-  cancelAction: (input: { id: number }) => Promise<ActionResult<{ status: OccurrenceStatus }>>;
+  removeCommentAction: (input: {
+    commentId: number;
+  }) => Promise<ActionResult<{ removed: boolean }>>;
+  cancelAction: (input: {
+    id: number;
+  }) => Promise<ActionResult<{ status: OccurrenceStatus }>>;
   statusAction?: (input: {
     id: number;
     status: string;
   }) => Promise<ActionResult<{ status: OccurrenceStatus }>>;
 }) {
   const queryClient = useQueryClient();
+  const [commentFormKey, setCommentFormKey] = useState(0);
   const query = useQuery({
     queryKey: ["occurrence", area, occurrenceId],
     queryFn: () => loadAction(occurrenceId ?? 0),
@@ -96,8 +101,15 @@ export function OccurrenceDetailScreen({
   });
 
   async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: ["occurrence", area, occurrenceId] });
+    await queryClient.invalidateQueries({
+      queryKey: ["occurrence", area, occurrenceId],
+    });
     await queryClient.invalidateQueries({ queryKey: ["occurrences", area] });
+  }
+
+  async function refreshAfterComment() {
+    setCommentFormKey((key) => key + 1);
+    await refresh();
   }
 
   if (occurrenceId === null || query.data?.kind === "missing") {
@@ -107,7 +119,11 @@ export function OccurrenceDetailScreen({
           <EmptyTitle>Esta ocorrência não existe</EmptyTitle>
         </EmptyHeader>
         <EmptyContent>
-          <Button variant="outline" nativeButton={false} render={<Link href={listPath(area)} />}>
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={<Link href={listPath(area)} />}
+          >
             Voltar à lista
           </Button>
         </EmptyContent>
@@ -133,13 +149,18 @@ export function OccurrenceDetailScreen({
         >
           Voltar à lista
         </Button>
-        <p className="font-medium text-primary">{formatOccurrenceCode(occurrence.id)}</p>
+        <p className="font-medium text-primary">
+          {formatOccurrenceCode(occurrence.id)}
+        </p>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold md:text-3xl">{occurrence.title}</h1>
+          <h1 className="text-2xl font-semibold md:text-3xl">
+            {occurrence.title}
+          </h1>
           <StatusBadge status={occurrence.status} />
         </div>
         <p className="text-sm text-muted-foreground">
-          {CATEGORY_LABEL[occurrence.category]}, aberta em {formatListDate(occurrence.openedAt)}
+          {CATEGORY_LABEL[occurrence.category]}, aberta em{" "}
+          {formatListDate(occurrence.openedAt)}
         </p>
       </div>
 
@@ -158,11 +179,16 @@ export function OccurrenceDetailScreen({
             <dt className="text-sm text-muted-foreground">Autor</dt>
             <dd>{authorName(occurrence.author)}</dd>
             {occurrence.author.kind === "morador" ? (
-              <dd className="text-sm text-muted-foreground">{occurrence.author.unit}</dd>
+              <dd className="text-sm text-muted-foreground">
+                {occurrence.author.unit}
+              </dd>
             ) : null}
           </div>
         </dl>
-        <OccurrencePhoto url={occurrence.photoUrl} unavailable={occurrence.photoUnavailable} />
+        <OccurrencePhoto
+          url={occurrence.photoUrl}
+          unavailable={occurrence.photoUnavailable}
+        />
       </section>
 
       {statusAction && occurrence.canChangeStatus ? (
@@ -175,7 +201,11 @@ export function OccurrenceDetailScreen({
       ) : null}
 
       {occurrence.canCancel ? (
-        <CancelControl occurrenceId={occurrence.id} action={cancelAction} onDone={refresh} />
+        <CancelControl
+          occurrenceId={occurrence.id}
+          action={cancelAction}
+          onDone={refresh}
+        />
       ) : null}
 
       <section className="flex flex-col gap-4">
@@ -185,12 +215,17 @@ export function OccurrenceDetailScreen({
         ) : (
           <ol className="flex flex-col gap-3">
             {occurrence.comments.map((comment) => (
-              <li key={comment.id} className="rounded-[1rem] border border-border bg-card p-4">
+              <li
+                key={comment.id}
+                className="rounded-[1rem] border border-border bg-card p-4"
+              >
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <p className="font-medium">{authorName(comment.author)}</p>
                     {comment.author.kind === "morador" ? (
-                      <p className="text-sm text-muted-foreground">{comment.author.unit}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {comment.author.unit}
+                      </p>
                     ) : null}
                   </div>
                   <p className="text-sm text-muted-foreground">
@@ -211,9 +246,10 @@ export function OccurrenceDetailScreen({
         )}
         {occurrence.canComment ? (
           <CommentForm
+            key={commentFormKey}
             occurrenceId={occurrence.id}
             action={commentAction}
-            onDone={refresh}
+            onDone={refreshAfterComment}
           />
         ) : (
           <p>Não é possível comentar nesta ocorrência.</p>
@@ -223,11 +259,19 @@ export function OccurrenceDetailScreen({
   );
 }
 
-function OccurrencePhoto({ url, unavailable }: { url: string | null; unavailable: boolean }) {
+function OccurrencePhoto({
+  url,
+  unavailable,
+}: {
+  url: string | null;
+  unavailable: boolean;
+}) {
   const [failed, setFailed] = useState(false);
   if (!url && !unavailable) return null;
   if (!url || failed || unavailable) {
-    return <p className="text-sm text-muted-foreground">A foto está indisponível.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">A foto está indisponível.</p>
+    );
   }
   return (
     <img
@@ -245,9 +289,15 @@ function CommentForm({
   onDone,
 }: {
   occurrenceId: number;
-  action: (input: { occurrenceId: number; body: string }) => Promise<ActionResult<{ id: number }>>;
+  action: (input: {
+    occurrenceId: number;
+    body: string;
+  }) => Promise<ActionResult<{ id: number }>>;
   onDone: () => Promise<void>;
 }) {
+  // React Compiler memoiza o formulário e impede o reset() de limpar o textarea.
+  "use no memo";
+
   const [formError, setFormError] = useState<string>();
   const form = useForm<CommentInput>({
     resolver: zodResolver(commentSchema),
@@ -258,7 +308,11 @@ function CommentForm({
     setFormError(undefined);
     const result = await action({ occurrenceId, body: values.body });
     if (!result.success) {
-      setFormError(result.errors?.body?.[0] ?? result.message ?? "Não foi possível publicar o comentário.");
+      setFormError(
+        result.errors?.body?.[0] ??
+          result.message ??
+          "Não foi possível publicar o comentário."
+      );
       return;
     }
     form.reset({ body: "" });
@@ -268,8 +322,16 @@ function CommentForm({
   const pending = form.formState.isSubmitting;
 
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)} noValidate className="flex flex-col gap-3">
-      <Field data-invalid={form.formState.errors.body || formError ? true : undefined}>
+    <form
+      onSubmit={form.handleSubmit(handleSubmit)}
+      noValidate
+      className="flex flex-col gap-3"
+    >
+      <Field
+        data-invalid={
+          form.formState.errors.body || formError ? true : undefined
+        }
+      >
         <FieldLabel htmlFor="comment-body">Comentário</FieldLabel>
         <Textarea
           id="comment-body"
@@ -277,7 +339,9 @@ function CommentForm({
           aria-invalid={!!form.formState.errors.body || !!formError}
           {...form.register("body")}
         />
-        <FieldError errors={[form.formState.errors.body]}>{formError}</FieldError>
+        <FieldError errors={[form.formState.errors.body]}>
+          {formError}
+        </FieldError>
       </Field>
       <Button type="submit" disabled={pending} className="w-fit">
         {pending ? <Spinner data-icon="inline-start" /> : null}
@@ -293,7 +357,9 @@ function RemoveCommentButton({
   onDone,
 }: {
   commentId: number;
-  action: (input: { commentId: number }) => Promise<ActionResult<{ removed: boolean }>>;
+  action: (input: {
+    commentId: number;
+  }) => Promise<ActionResult<{ removed: boolean }>>;
   onDone: () => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
@@ -310,7 +376,9 @@ function RemoveCommentButton({
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={<Button variant="outline" className="mt-3" />}>
+      <AlertDialogTrigger
+        render={<Button variant="outline" className="mt-3" />}
+      >
         Cancelar comentário
       </AlertDialogTrigger>
       <AlertDialogContent className="max-w-md">
@@ -322,7 +390,10 @@ function RemoveCommentButton({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>Desistir</AlertDialogCancel>
-          <AlertDialogAction disabled={isPending} onClick={() => void handleConfirm()}>
+          <AlertDialogAction
+            disabled={isPending}
+            onClick={() => void handleConfirm()}
+          >
             Confirmar
           </AlertDialogAction>
         </AlertDialogFooter>
@@ -339,7 +410,10 @@ function StatusControl({
 }: {
   occurrenceId: number;
   status: OccurrenceStatus;
-  action: (input: { id: number; status: string }) => Promise<ActionResult<{ status: OccurrenceStatus }>>;
+  action: (input: {
+    id: number;
+    status: string;
+  }) => Promise<ActionResult<{ status: OccurrenceStatus }>>;
   onDone: () => Promise<void>;
 }) {
   const [nextStatus, setNextStatus] = useState(status);
@@ -356,14 +430,21 @@ function StatusControl({
     setMessage(undefined);
     const result = await action({ id: occurrenceId, status: nextStatus });
     setIsPending(false);
-    if (!result.success) setMessage(result.message ?? "Não foi possível atualizar.");
+    if (!result.success)
+      setMessage(result.message ?? "Não foi possível atualizar.");
     await onDone();
   }
 
   return (
     <section className="flex flex-col gap-3 rounded-[1rem] border border-border bg-card p-4">
       <h2 className="text-base font-semibold">Status</h2>
-      <Select items={statusItems} value={nextStatus} onValueChange={(value) => setNextStatus((value as OccurrenceStatus) ?? status)}>
+      <Select
+        items={statusItems}
+        value={nextStatus}
+        onValueChange={(value) =>
+          setNextStatus((value as OccurrenceStatus) ?? status)
+        }
+      >
         <SelectTrigger className="w-full">
           <SelectValue />
         </SelectTrigger>
@@ -377,7 +458,12 @@ function StatusControl({
           </SelectGroup>
         </SelectContent>
       </Select>
-      <Button type="button" className="w-fit" disabled={isPending || nextStatus === status} onClick={() => void handleUpdate()}>
+      <Button
+        type="button"
+        className="w-fit"
+        disabled={isPending || nextStatus === status}
+        onClick={() => void handleUpdate()}
+      >
         {isPending ? <Spinner data-icon="inline-start" /> : null}
         Atualizar status
       </Button>
@@ -392,7 +478,9 @@ function CancelControl({
   onDone,
 }: {
   occurrenceId: number;
-  action: (input: { id: number }) => Promise<ActionResult<{ status: OccurrenceStatus }>>;
+  action: (input: {
+    id: number;
+  }) => Promise<ActionResult<{ status: OccurrenceStatus }>>;
   onDone: () => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
@@ -404,26 +492,33 @@ function CancelControl({
     const result = await action({ id: occurrenceId });
     setIsPending(false);
     setOpen(false);
-    if (!result.success) setMessage(result.message ?? "Não foi possível cancelar a ocorrência.");
+    if (!result.success)
+      setMessage(result.message ?? "Não foi possível cancelar a ocorrência.");
     await onDone();
   }
 
   return (
     <div className="flex flex-col gap-2">
       <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogTrigger render={<Button variant="outline" className="w-fit" />}>
+        <AlertDialogTrigger
+          render={<Button variant="outline" className="w-fit" />}
+        >
           Cancelar ocorrência
         </AlertDialogTrigger>
         <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle>Cancelar ocorrência</AlertDialogTitle>
             <AlertDialogDescription>
-              A ocorrência continua visível como Cancelada, não volta a ser tratada e não aceita comentário novo.
+              A ocorrência continua visível como Cancelada, não volta a ser
+              tratada e não aceita comentário novo.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isPending}>Desistir</AlertDialogCancel>
-            <AlertDialogAction disabled={isPending} onClick={() => void handleConfirm()}>
+            <AlertDialogAction
+              disabled={isPending}
+              onClick={() => void handleConfirm()}
+            >
               Confirmar
             </AlertDialogAction>
           </AlertDialogFooter>
