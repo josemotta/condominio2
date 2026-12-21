@@ -50,7 +50,7 @@ function embedResident(value: unknown): ResidentEmbed {
 function authorFrom(
   authorKind: unknown,
   residentId: unknown,
-  resident: ResidentEmbed,
+  resident: ResidentEmbed
 ): AuthorView {
   if (authorKind === "administracao" || residentId == null) {
     return { kind: "administracao" };
@@ -67,11 +67,15 @@ function fileFrom(value: FormDataEntryValue | null): File | null {
   return value;
 }
 
-export async function listOccurrences(filters: ListFilters): Promise<OccurrenceList> {
+export async function listOccurrences(
+  filters: ListFilters
+): Promise<OccurrenceList> {
   const supabase = createServiceClient();
   let query = supabase
     .from("occurrences")
-    .select("id, title, category, location, status, opened_at", { count: "exact" })
+    .select("id, title, category, location, status, opened_at", {
+      count: "exact",
+    })
     .order("opened_at", { ascending: false })
     .order("id", { ascending: false });
 
@@ -117,12 +121,15 @@ export async function listOccurrences(filters: ListFilters): Promise<OccurrenceL
   return { items, total, page: filters.page, pageSize: PAGE_SIZE, hasAny };
 }
 
-export async function getOccurrence(id: number, actor: Actor): Promise<OccurrenceView> {
+export async function getOccurrence(
+  id: number,
+  actor: Actor
+): Promise<OccurrenceView> {
   const supabase = createServiceClient();
   const occurrenceResult = await supabase
     .from("occurrences")
     .select(
-      "id, title, description, category, location, status, photo_path, author_kind, resident_id, opened_at, residents(full_name, unit)",
+      "id, title, description, category, location, status, photo_path, author_kind, resident_id, opened_at, residents(full_name, unit)"
     )
     .eq("id", id)
     .maybeSingle();
@@ -146,7 +153,9 @@ export async function getOccurrence(id: number, actor: Actor): Promise<Occurrenc
 
   const commentsResult = await supabase
     .from("comments")
-    .select("id, body, created_at, author_kind, resident_id, residents(full_name, unit)")
+    .select(
+      "id, body, created_at, author_kind, resident_id, residents(full_name, unit)"
+    )
     .eq("occurrence_id", occurrenceId)
     .is("removed_at", null)
     .order("created_at", { ascending: true });
@@ -157,7 +166,7 @@ export async function getOccurrence(id: number, actor: Actor): Promise<Occurrenc
   }
 
   const photo = await signedPhotoUrl(
-    typeof row.photo_path === "string" ? row.photo_path : null,
+    typeof row.photo_path === "string" ? row.photo_path : null
   );
   const residentId = asId(row.resident_id);
   const authorKind = row.author_kind;
@@ -170,14 +179,19 @@ export async function getOccurrence(id: number, actor: Actor): Promise<Occurrenc
     location: String(row.location),
     status: row.status,
     openedAt: String(row.opened_at),
-    author: authorFrom(authorKind, row.resident_id, embedResident(row.residents)),
+    author: authorFrom(
+      authorKind,
+      row.resident_id,
+      embedResident(row.residents)
+    ),
     photoUrl: photo.url,
     photoUnavailable: photo.unavailable,
     comments: (commentsResult.data ?? []).flatMap((comment) => {
       const commentId = asId(comment.id);
       if (
         !commentId ||
-        (comment.author_kind !== "morador" && comment.author_kind !== "administracao")
+        (comment.author_kind !== "morador" &&
+          comment.author_kind !== "administracao")
       ) {
         return [];
       }
@@ -190,11 +204,12 @@ export async function getOccurrence(id: number, actor: Actor): Promise<Occurrenc
           author: authorFrom(
             comment.author_kind,
             comment.resident_id,
-            embedResident(comment.residents),
+            embedResident(comment.residents)
           ),
           canRemove: canRemoveComment(actor, {
             authorKind: comment.author_kind,
             residentId: commentResidentId,
+            status: row.status,
           }),
         },
       ];
@@ -227,7 +242,7 @@ export async function createOccurrence(input: {
 
   const file = fileFrom(input.formData.get("photo"));
   const photoCheck = checkPhoto(
-    file ? { type: file.type, size: file.size, name: file.name } : null,
+    file ? { type: file.type, size: file.size, name: file.name } : null
   );
   if (!photoCheck.ok) return { success: false, message: photoCheck.message };
 
@@ -248,7 +263,8 @@ export async function createOccurrence(input: {
       location: parsed.data.location,
       photo_path: path,
       author_kind: input.author.kind,
-      resident_id: input.author.kind === "morador" ? input.author.residentId : null,
+      resident_id:
+        input.author.kind === "morador" ? input.author.residentId : null,
     })
     .select("id")
     .single();
@@ -280,7 +296,7 @@ async function readStatus(id: number) {
 
 export async function changeOccurrenceStatus(
   id: number,
-  target: string,
+  target: string
 ): Promise<StatusChange> {
   const supabase = createServiceClient();
   return applyStaffStatus(
@@ -299,11 +315,14 @@ export async function changeOccurrenceStatus(
       readStatus,
     },
     id,
-    target,
+    target
   );
 }
 
-export async function cancelOccurrence(id: number, actor: Actor): Promise<CancelChange> {
+export async function cancelOccurrence(
+  id: number,
+  actor: Actor
+): Promise<CancelChange> {
   const supabase = createServiceClient();
   const authorKind = actor.kind;
   const residentId = actor.kind === "morador" ? actor.residentId : null;
@@ -325,6 +344,6 @@ export async function cancelOccurrence(id: number, actor: Actor): Promise<Cancel
     },
     id,
     authorKind,
-    residentId,
+    residentId
   );
 }

@@ -93,6 +93,7 @@ export function OccurrenceDetailScreen({
 }) {
   const queryClient = useQueryClient();
   const [commentFormKey, setCommentFormKey] = useState(0);
+  const [commentRemoveMessage, setCommentRemoveMessage] = useState<string>();
   const query = useQuery({
     queryKey: ["occurrence", area, occurrenceId],
     queryFn: () => loadAction(occurrenceId ?? 0),
@@ -238,12 +239,16 @@ export function OccurrenceDetailScreen({
                     commentId={comment.id}
                     action={removeCommentAction}
                     onDone={refresh}
+                    onRefuse={setCommentRemoveMessage}
                   />
                 ) : null}
               </li>
             ))}
           </ol>
         )}
+        {commentRemoveMessage ? (
+          <p className="text-sm text-destructive">{commentRemoveMessage}</p>
+        ) : null}
         {occurrence.canComment ? (
           <CommentForm
             key={commentFormKey}
@@ -355,12 +360,14 @@ function RemoveCommentButton({
   commentId,
   action,
   onDone,
+  onRefuse,
 }: {
   commentId: number;
   action: (input: {
     commentId: number;
   }) => Promise<ActionResult<{ removed: boolean }>>;
   onDone: () => Promise<void>;
+  onRefuse: (message: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -369,8 +376,10 @@ function RemoveCommentButton({
     setIsPending(true);
     const result = await action({ commentId });
     setIsPending(false);
-    if (!result.success) return;
     setOpen(false);
+    if (!result.success) {
+      onRefuse(result.message ?? "Não foi possível cancelar o comentário.");
+    }
     await onDone();
   }
 

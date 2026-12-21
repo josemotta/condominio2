@@ -9,7 +9,7 @@
 
 Sistema web de um único condomínio para registrar, acompanhar e comentar ocorrências. Moradores entram com o e-mail já cadastrado. O funcionário da administração entra com e-mail e senha e usa uma área própria para cadastrar moradores e conduzir o andamento.
 
-Cada ocorrência tem título, descrição, categoria, local, status e, se quem abriu quiser, uma foto. Qualquer morador cadastrado vê todas as ocorrências do condomínio e pode comentar. O status nasce Pendente. O funcionário move entre Pendente, Em Análise e Resolvido. O autor pode cancelar a própria ocorrência enquanto ela ainda não foi resolvida, e pode retirar o próprio comentário.
+Cada ocorrência tem título, descrição, categoria, local, status e, se quem abriu quiser, uma foto. Qualquer morador cadastrado vê todas as ocorrências do condomínio e pode comentar. O status nasce Pendente. O funcionário move entre Pendente, Em Análise e Resolvido. O autor pode cancelar a própria ocorrência enquanto ela ainda não foi resolvida, e pode retirar o próprio comentário só em Pendente e Em Análise.
 
 A linguagem visual segue `docs/DESIGN.md`. A lista da administração segue a referência de `docs/screen.png` apenas no que este recorte inclui. A referência mostra um produto predial mais amplo; aqui entram somente moradores e ocorrências.
 
@@ -37,7 +37,7 @@ Colocar no ar, para um único condomínio, o caminho completo: cadastrar morador
 - Abertura de ocorrência por morador ou funcionário, com uma foto opcional.
 - Lista de todas as ocorrências, da mais recente para a mais antiga, com filtro por status e categoria.
 - Detalhe da ocorrência, incluindo a foto quando existir.
-- Comentário de morador ou funcionário, e cancelamento do próprio comentário.
+- Comentário de morador ou funcionário, e cancelamento do próprio comentário só em Pendente e Em Análise.
 - Mudança de status pelo funcionário e cancelamento da própria ocorrência pelo autor.
 
 **Desejáveis:**
@@ -77,7 +77,7 @@ Colocar no ar, para um único condomínio, o caminho completo: cadastrar morador
 - Regra 13: Ocorrência Cancelada conserva texto, foto e comentários já feitos. Não aceita comentário novo.
 - Regra 14: Ocorrência Resolvida aceita comentário novo. O autor não pode cancelá-la.
 - Regra 15: Qualquer morador identificado ou o funcionário comenta uma ocorrência que não esteja Cancelada.
-- Regra 16: Somente o autor cancela o próprio comentário. O comentário deixa de aparecer para todos. A ocorrência permanece. Isso vale também quando a ocorrência já está Cancelada ou Resolvida.
+- Regra 16: Somente o autor cancela o próprio comentário, e somente enquanto a ocorrência está Pendente ou Em Análise. O comentário deixa de aparecer para todos. A ocorrência permanece. Resolvida e Cancelada não permitem cancelar comentário.
 - Regra 17: Cancelar ocorrência ou comentário pede confirmação. Desistir não altera nada. A ação confirmada é definitiva.
 - Regra 18: A foto é opcional, no máximo uma, enviada na abertura, e fica visível no detalhe para quem pode ver a ocorrência.
 - Regra 19: A lista ordena pela data de abertura, da mais recente para a mais antiga. Mudar status ou comentar não altera essa ordem.
@@ -97,7 +97,7 @@ Colocar no ar, para um único condomínio, o caminho completo: cadastrar morador
 1. O morador identificado abre a lista, que mostra as ocorrências de todos.
 2. Ele filtra por status e categoria, se quiser, e abre uma ocorrência.
 3. Ele escreve um comentário. O texto aparece no fim da conversa, com o nome dele, o bloco/apartamento e a data e hora.
-4. Ele cancela esse comentário e confirma. O comentário deixa de aparecer para todos.
+4. Enquanto a ocorrência está Pendente ou Em Análise, ele cancela esse comentário e confirma. O comentário deixa de aparecer para todos.
 
 ### Fluxo 3 — Autor cancela a própria ocorrência
 
@@ -117,7 +117,7 @@ Colocar no ar, para um único condomínio, o caminho completo: cadastrar morador
 - O morador cadastrado consegue entrar informando o e-mail, ver todas as ocorrências, filtrar por status e categoria, abrir o detalhe, criar ocorrência com ou sem foto e comentar.
 - O funcionário consegue entrar com e-mail e senha, cadastrar e editar morador, abrir ocorrência, comentar e mudar o status entre Pendente, Em Análise e Resolvido.
 - O sistema deve manter a ocorrência Cancelada visível, com os comentários já feitos, e recusar comentário novo e qualquer volta de status.
-- O sistema deve deixar o autor cancelar o próprio comentário, que deixa de aparecer para todos.
+- O sistema deve deixar o autor cancelar o próprio comentário só em Pendente e Em Análise, e o comentário deixa de aparecer para todos.
 - O sistema deve recusar cancelamento de ocorrência Resolvida e cancelamento do que outra pessoa criou.
 - O sistema deve recusar a entrada do morador quando o e-mail não está cadastrado e a entrada do funcionário quando e-mail ou senha não conferem.
 - Quando o morador atualiza a página, o sistema deve mantê-lo identificado até ele escolher Sair. O mesmo vale para o funcionário.
@@ -365,32 +365,33 @@ Specs:
 ### Spec 07 — Comentários
 
 - **Fase:** Fase 3 — Acompanhamento
-- **Objetivo (o quê):** Morador identificado ou funcionário autenticado comenta uma ocorrência que não está Cancelada, e o autor do comentário pode cancelá-lo, fazendo-o desaparecer para todos.
+- **Objetivo (o quê):** Morador identificado ou funcionário autenticado comenta uma ocorrência que não está Cancelada, e o autor do comentário pode cancelá-lo em Pendente ou Em Análise, fazendo-o desaparecer para todos.
 - **Intenção (por quê):** A conversa precisa ficar no caso, visível para o condomínio, e a pessoa precisa poder retirar o que ela mesma escreveu.
 - **Contexto:** A Spec 06 mostra a conversa. Esta spec acrescenta escrever e cancelar o próprio comentário. O cancelamento da ocorrência, que bloqueia comentário novo, é a Spec 08; esta spec já obedece a esse bloqueio quando o status for Cancelada.
 - **Atores:** Morador identificado e funcionário autenticado, como autores de comentário e como leitores. O autor do comentário é quem pode cancelá-lo.
-- **Descrição do comportamento:** No detalhe de uma ocorrência Pendente, Em Análise ou Resolvida, a pessoa identificada escreve um texto e publica. O comentário entra no fim da conversa, com autor e data e hora. Autor morador aparece com nome completo e bloco/apartamento atuais, sem e-mail e sem telefone. Autor funcionário aparece como Administração. Todos os identificados que abrirem o detalhe veem o comentário. No próprio comentário, só o autor vê Cancelar comentário. Ao acionar, o sistema avisa que o comentário deixará de aparecer para todos e pede confirmação. Confirmar remove o comentário da conversa de todos, inclusive do autor. Desistir mantém o comentário. Não há edição do texto. Em ocorrência Cancelada, o campo de comentário novo não aparece e o detalhe informa que não é possível comentar; os comentários já publicados continuam, e o autor de cada um ainda pode cancelar o seu.
+- **Descrição do comportamento:** No detalhe de uma ocorrência Pendente, Em Análise ou Resolvida, a pessoa identificada escreve um texto e publica. O comentário entra no fim da conversa, com autor e data e hora. Autor morador aparece com nome completo e bloco/apartamento atuais, sem e-mail e sem telefone. Autor funcionário aparece como Administração. Todos os identificados que abrirem o detalhe veem o comentário. No próprio comentário, só o autor vê Cancelar comentário, e somente se a ocorrência está Pendente ou Em Análise. Ao acionar, o sistema avisa que o comentário deixará de aparecer para todos e pede confirmação. Confirmar remove o comentário da conversa de todos, inclusive do autor. Desistir mantém o comentário. Não há edição do texto. Em ocorrência Resolvida, o comentário novo continua permitido e Cancelar comentário não aparece. Em ocorrência Cancelada, o campo de comentário novo não aparece e o detalhe informa que não é possível comentar; os comentários já publicados continuam, e o autor não cancela o próprio comentário.
 - **Entradas e saídas:** Entram o texto, a ocorrência e a identidade de quem comenta. Sai o comentário visível para todos os identificados. No cancelamento, entra a confirmação do autor; sai a conversa sem aquele comentário.
 - **Dados/entidades envolvidos (conceitual):** Comentário: texto, data e hora, autor (morador vinculado ou Administração) e a ocorrência a que pertence. Ocorrência: o status decide se cabe comentário novo.
 - **Estados e transições:** O comentário passa a existir ao ser publicado. Ao ser cancelado pelo autor, deixa de ser exibido. Não há status intermediário nem texto substituto do tipo “comentário cancelado”. Não volta.
-- **Regras de negócio:** Qualquer identificado comenta ocorrência que não esteja Cancelada, inclusive a de outra pessoa e a já Resolvida. Somente o autor cancela o próprio comentário. O cancelamento é definitivo e some para todos. Vale também em ocorrência Cancelada ou Resolvida. Pedir confirmação é obrigatório. E-mail e telefone não aparecem no comentário. Vários comentários da mesma pessoa são permitidos.
-- **Validações:** Texto obrigatório depois de remover espaços das pontas, com até 2000 caracteres. Vazio não publica. Ocorrência Cancelada recusa comentário novo. Quem não é o autor não recebe a ação de cancelar; uma tentativa fora da tela é recusada e o comentário permanece. Quem não está identificado não publica nem cancela.
+- **Regras de negócio:** Qualquer identificado comenta ocorrência que não esteja Cancelada, inclusive a de outra pessoa e a já Resolvida. Somente o autor cancela o próprio comentário, e somente em Pendente ou Em Análise. O cancelamento é definitivo e some para todos. Resolvida aceita comentário novo e não permite cancelar comentário. Cancelada não aceita comentário novo nem cancelar comentário. Pedir confirmação é obrigatório. E-mail e telefone não aparecem no comentário. Vários comentários da mesma pessoa são permitidos.
+- **Validações:** Texto obrigatório depois de remover espaços das pontas, com até 2000 caracteres. Vazio não publica. Ocorrência Cancelada recusa comentário novo. Cancelar comentário só vale em Pendente ou Em Análise. Quem não é o autor não recebe a ação de cancelar; uma tentativa fora da tela é recusada e o comentário permanece. Quem não está identificado não publica nem cancela.
 - **Fluxo do usuário (passo a passo):**
   1. A pessoa identificada abre o detalhe de uma ocorrência que não está Cancelada.
   2. Escreve o comentário e publica.
   3. Vê o texto no fim da conversa, com autoria e data e hora.
-  4. Se é o autor e quer retirar, aciona Cancelar comentário.
+  4. Se é o autor, a ocorrência está Pendente ou Em Análise e quer retirar, aciona Cancelar comentário.
   5. Confirma. O comentário some para todos. Se desiste, o comentário continua.
 - **Casos de borda e erros:** Texto vazio ou só espaços: não publica e pede o texto, sem duplicar comentário. Ocorrência Cancelada: sem campo novo e com a explicação. Outra pessoa não vê Cancelar naquele comentário. Confirmação abandonada: comentário intacto. Cancelar o mesmo comentário duas vezes: a segunda não encontra o que remover e a conversa segue sem ele. Falha ao publicar: o comentário não aparece e o texto digitado permanece para tentar de novo. Nome do morador editado depois: comentários dele mostram o nome e o bloco/apartamento atuais.
 - **Impacto no existente:** O detalhe da Spec 06 passa a aceitar publicação e cancelamento do próprio comentário. A lista da Spec 05 não mostra comentários.
 - **Critérios de aceite (Dado/Quando/Então):**
   - Dado uma ocorrência Pendente, quando um morador identificado publica um texto, então qualquer outro morador identificado e o funcionário veem esse comentário com o nome, o bloco/apartamento e a data e hora, sem e-mail e sem telefone.
   - Dado uma ocorrência Resolvida, quando o funcionário publica um comentário, então ele aparece com autoria Administração.
-  - Dado um comentário publicado pelo próprio usuário, quando ele confirma o cancelamento, então o comentário deixa de aparecer para todos; quando ele desiste na confirmação, então o comentário continua.
+  - Dado um comentário publicado pelo próprio usuário em ocorrência Pendente ou Em Análise, quando ele confirma o cancelamento, então o comentário deixa de aparecer para todos; quando ele desiste na confirmação, então o comentário continua.
   - Dado o comentário de outra pessoa, quando alguém abre o detalhe, então a ação de cancelar esse comentário não é oferecida.
-  - Dado uma ocorrência Cancelada com comentários já feitos, quando uma pessoa abre o detalhe, então os comentários continuam visíveis, não há campo para comentar de novo, e o autor de um comentário ainda pode cancelar o seu.
+  - Dado uma ocorrência Cancelada com comentários já feitos, quando uma pessoa abre o detalhe, então os comentários continuam visíveis, não há campo para comentar de novo e o autor não vê Cancelar comentário.
+  - Dado uma ocorrência Resolvida, quando o autor abre o detalhe, então vê o próprio comentário, não vê Cancelar comentário e ainda pode publicar comentário novo.
   - Dado um texto vazio, quando a pessoa tenta publicar, então nenhum comentário é criado.
-- **Definição de pronto:** Dá para comentar nos três status ativos, ver o comentário nas duas áreas, cancelar só o próprio com confirmação e comprovar que ele some, e comprovar o bloqueio de comentário novo na ocorrência Cancelada.
+- **Definição de pronto:** Dá para comentar nos três status ativos, ver o comentário nas duas áreas, cancelar só o próprio com confirmação em Pendente e Em Análise e comprovar que ele some, comprovar que Resolvida ainda aceita comentário novo e não oferece o cancelamento, e comprovar o bloqueio de comentário novo e de cancelar comentário na ocorrência Cancelada.
 - **Dependências:** Spec 06 — o detalhe onde a conversa vive. Spec 04 — a ocorrência. A regra da ocorrência Cancelada fica coerente com a Spec 08.
 - **Fora do escopo desta spec:** Editar texto de comentário, cancelar comentário alheio, mudar status da ocorrência e notificar alguém do comentário novo.
 
@@ -420,7 +421,7 @@ Specs:
   4. O autor de uma ocorrência ainda Pendente ou Em Análise aciona Cancelar ocorrência.
   5. Lê a explicação e confirma. O status fica Cancelada para todos. Se desiste, o status anterior permanece.
 - **Casos de borda e erros:** Morador abre detalhe: não vê o controle dos três status. Não autor abre detalhe Pendente: não vê Cancelar ocorrência. Autor abre detalhe Resolvido: não vê Cancelar ocorrência. Autor confirma cancelamento: status Cancelada, comentários antigos visíveis, sem comentário novo e sem volta. Autor desiste: nada muda. Funcionário tenta mudar ocorrência Cancelada: a ação não é oferecida e uma tentativa fora da tela é recusada. Corrida em que a ocorrência virou Resolvida antes da confirmação do cancelamento: cancelamento recusado, status permanece Resolvido. Corrida em que virou Cancelada antes da mudança do funcionário: mudança recusada. Falha ao gravar: status anterior permanece e a pessoa é informada de que não foi possível atualizar.
-- **Impacto no existente:** O detalhe da Spec 06 ganha o controle de status para o funcionário e Cancelar ocorrência para o autor. A lista da Spec 05 passa a refletir Cancelada na prática, além de já filtrá-la. A Spec 07 passa a encontrar ocorrências Canceladas, nas quais só vale o que ela já define: sem comentário novo e com cancelamento do próprio comentário ainda permitido.
+- **Impacto no existente:** O detalhe da Spec 06 ganha o controle de status para o funcionário e Cancelar ocorrência para o autor. A lista da Spec 05 passa a refletir Cancelada na prática, além de já filtrá-la. A Spec 07 passa a encontrar ocorrências Canceladas, nas quais só vale o que ela já define: sem comentário novo e sem cancelamento do próprio comentário.
 - **Critérios de aceite (Dado/Quando/Então):**
   - Dado uma ocorrência Pendente, quando o funcionário muda o status para Em Análise e depois para Resolvido, então lista e detalhe mostram cada status novo; quando ele volta de Resolvido para Pendente, então o status volta a Pendente.
   - Dado um morador identificado no detalhe, quando ele procura o controle de Pendente, Em Análise e Resolvido, então esse controle não é oferecido.

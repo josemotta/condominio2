@@ -1,6 +1,9 @@
 import type { Actor, AuthorKind, OccurrenceStatus } from "@/lib/domain";
 
-export function canChangeStatus(actor: Actor, status: OccurrenceStatus): boolean {
+export function canChangeStatus(
+  actor: Actor,
+  status: OccurrenceStatus
+): boolean {
   return actor.kind === "administracao" && status !== "cancelada";
 }
 
@@ -10,7 +13,7 @@ export function canCancelOccurrence(
     authorKind: AuthorKind;
     residentId: number | null;
     status: OccurrenceStatus;
-  },
+  }
 ): boolean {
   if (occurrence.status !== "pendente" && occurrence.status !== "em_analise") {
     return false;
@@ -26,12 +29,21 @@ export function canCancelOccurrence(
 
 export function canRemoveComment(
   actor: Actor,
-  comment: { authorKind: AuthorKind; residentId: number | null },
+  comment: {
+    authorKind: AuthorKind;
+    residentId: number | null;
+    status: OccurrenceStatus;
+  }
 ): boolean {
+  if (comment.status !== "pendente" && comment.status !== "em_analise") {
+    return false;
+  }
   if (actor.kind === "administracao") {
     return comment.authorKind === "administracao";
   }
-  return comment.authorKind === "morador" && comment.residentId === actor.residentId;
+  return (
+    comment.authorKind === "morador" && comment.residentId === actor.residentId
+  );
 }
 
 export function canComment(status: OccurrenceStatus): boolean {

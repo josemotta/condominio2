@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { canCancelOccurrence, canChangeStatus, canRemoveComment } from "./predicates";
+import {
+  canCancelOccurrence,
+  canChangeStatus,
+  canRemoveComment,
+} from "./predicates";
 
 const resident = { kind: "morador" as const, residentId: 7 };
 const other = { kind: "morador" as const, residentId: 8 };
@@ -24,7 +28,7 @@ describe("canCancelOccurrence", () => {
         residentId: 7,
         status: "pendente",
       }),
-      true,
+      true
     );
     assert.equal(
       canCancelOccurrence(resident, {
@@ -32,7 +36,7 @@ describe("canCancelOccurrence", () => {
         residentId: 7,
         status: "em_analise",
       }),
-      true,
+      true
     );
     assert.equal(
       canCancelOccurrence(resident, {
@@ -40,7 +44,7 @@ describe("canCancelOccurrence", () => {
         residentId: 7,
         status: "resolvido",
       }),
-      false,
+      false
     );
     assert.equal(
       canCancelOccurrence(other, {
@@ -48,7 +52,7 @@ describe("canCancelOccurrence", () => {
         residentId: 7,
         status: "pendente",
       }),
-      false,
+      false
     );
     assert.equal(
       canCancelOccurrence(staff, {
@@ -56,7 +60,7 @@ describe("canCancelOccurrence", () => {
         residentId: 7,
         status: "pendente",
       }),
-      false,
+      false
     );
     assert.equal(
       canCancelOccurrence(staff, {
@@ -64,7 +68,7 @@ describe("canCancelOccurrence", () => {
         residentId: null,
         status: "em_analise",
       }),
-      true,
+      true
     );
     assert.equal(
       canCancelOccurrence(resident, {
@@ -72,32 +76,76 @@ describe("canCancelOccurrence", () => {
         residentId: null,
         status: "pendente",
       }),
-      false,
+      false
     );
   });
 });
 
 describe("canRemoveComment", () => {
-  it("allows only the author of that comment", () => {
+  it("allows only the author, and only while pending or under analysis", () => {
     assert.equal(
-      canRemoveComment(resident, { authorKind: "morador", residentId: 7 }),
-      true,
+      canRemoveComment(resident, {
+        authorKind: "morador",
+        residentId: 7,
+        status: "pendente",
+      }),
+      true
     );
     assert.equal(
-      canRemoveComment(other, { authorKind: "morador", residentId: 7 }),
-      false,
+      canRemoveComment(resident, {
+        authorKind: "morador",
+        residentId: 7,
+        status: "em_analise",
+      }),
+      true
     );
     assert.equal(
-      canRemoveComment(staff, { authorKind: "morador", residentId: 7 }),
-      false,
+      canRemoveComment(resident, {
+        authorKind: "morador",
+        residentId: 7,
+        status: "resolvido",
+      }),
+      false
     );
     assert.equal(
-      canRemoveComment(staff, { authorKind: "administracao", residentId: null }),
-      true,
+      canRemoveComment(resident, {
+        authorKind: "morador",
+        residentId: 7,
+        status: "cancelada",
+      }),
+      false
     );
     assert.equal(
-      canRemoveComment(resident, { authorKind: "administracao", residentId: null }),
-      false,
+      canRemoveComment(other, {
+        authorKind: "morador",
+        residentId: 7,
+        status: "pendente",
+      }),
+      false
+    );
+    assert.equal(
+      canRemoveComment(staff, {
+        authorKind: "morador",
+        residentId: 7,
+        status: "pendente",
+      }),
+      false
+    );
+    assert.equal(
+      canRemoveComment(staff, {
+        authorKind: "administracao",
+        residentId: null,
+        status: "pendente",
+      }),
+      true
+    );
+    assert.equal(
+      canRemoveComment(resident, {
+        authorKind: "administracao",
+        residentId: null,
+        status: "pendente",
+      }),
+      false
     );
   });
 });

@@ -374,3 +374,10 @@ SQL novo em supabase/09_remove_comment_status.sql, para a gravação recusar Res
 Predicado, detalhe, serviço e diálogo da Spec 01, nas duas áreas.
 Spec 02: alinhar docs/project-overview.md e o PRD inicial.
 O cancelamento atual permanece. Resolvida continua aceitando comentário novo.
+
+build
+Os documentos agora descrevem a mesma regra:
+
+docs/project-overview.md: morador e administração cancelam o próprio comentário só em Pendente ou Em Análise. Resolvida continua aceitando comentário. Cancelada não aceita comentário novo nem cancelamento de comentário.
+docs/prd/gestao-ocorrencias-condominio.md: visão geral, funcionalidades, Regra 16, Fluxo 2, critério de aceite, Spec 07 e o impacto da Spec 08.
+docs/prd/feature-cancelar-comentario-por-status.md: status
