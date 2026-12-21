@@ -15,3 +15,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# Contexto do projeto
+
+- Visão do produto: `docs/project-overview.md`
+- Arquitetura técnica: `docs/architecture.md`
+
+Considere esses documentos como fontes da verdade. Se o código divergir deles, sinalize a inconsistência antes de ampliar a divergência.
+
+# Diretrizes essenciais
+
+- Preserve a separação entre as áreas de funcionário e morador.
+- Nunca exponha `SUPABASE_SERVICE_ROLE_KEY` ou o admin client ao navegador.
+- Valide entradas externas com Zod.
+- Prefira Server Components; use Client Components somente quando necessário.
+- Siga o padrão de páginas definido em `.cursor/rules/page-rules.mdc`.
