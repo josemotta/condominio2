@@ -381,3 +381,52 @@ Os documentos agora descrevem a mesma regra:
 - docs/project-overview.md: morador e administração cancelam o próprio comentário só em Pendente ou Em Análise. Resolvida continua aceitando comentário. Cancelada não aceita comentário novo nem cancelamento de comentário.
 - docs/prd/gestao-ocorrencias-condominio.md: visão geral, funcionalidades, Regra 16, Fluxo 2, critério de aceite, Spec 07 e o impacto da Spec 08.
 - docs/prd/feature-cancelar-comentario-por-status.md: status implementada
+---
+
+22/12/2026
+
+/security-audit    faz somente analise (sofisticada!!), sem alterar código
+
+Vou auditar o repositório pela stack instalada, começando pelas versões, dependências e superfície de autenticação.
+
+RESUMO DE ACHADOS
+🔴 CRITICAL │ 0 │ │ 🟠 HIGH │ 1 │ │ 🟡 MEDIUM │ 2 │ │ 🔵 LOW │ 2 │ │ ⚪ INFO │ 3 │ │ TOTAL │ 8 │
+
+Auditoria de dependências: 0 pacotes com CVE (npm audit --omit=dev)
+Scan de segredos: 0 credenciais expostas (tracked)
+Falsos positivos descartados: 8 (ver seção 6)
+
+Achados por categoria
+Autenticação
+Login do morador só com e-mail (account takeover) Confiança: HIGH
+📍 Local: src/app/(acesso)/morador/entrar/_actions/sign-in.ts, linhas 20–29
+⚠️ Risco: Quem souber o e-mail cadastrado entra como aquele morador. Não há senha, magic link nem prova de posse da caixa. A sessão dura 30 dias (src/lib/session/resident.ts). Com ela, a pessoa vê todas as ocorrências, comenta, cancela ocorrência própria e cancela comentário próprio.
+Exemplo: signInResident({ email: "ana@condominio.example" }) grava resident_session e abre /morador.
+
+O PRD aceita essa limitação. Na auditoria isso continua sendo falha de autenticação explorável.
+✅ Correção: Exigir prova de posse do e-mail (magic link ou senha) antes de gravar a sessão. Enquanto isso não existir, o e-mail do morador funciona como senha.
+
+
+COBERTURA
+Arquivos analisados: ~99 em src/ + src/proxy.ts + next.config.ts + SQL 05–09
+Tipos: Server Actions, data-access, sessão, RLS/storage, upload, proxy
+Ferramentas: leitura estática, npm ls, npm audit --omit=dev, git ls-files
+
+Controles que passaram:
+
+Actions e leituras autenticam de novo no servidor
+Autoria de cancelar ocorrência/comentário usa o ator da sessão, não o id do cliente
+Zod no servidor para login, morador, ocorrência e comentário
+RLS forçado, sem policy pública; writes SQL só para service_role
+Bucket de foto privado; URL assinada de 1 hora
+Funcionário só permanece se o e-mail da sessão for ADMIN_EMAIL
+
+⚡ PRÓXIMOS PASSOS
+
+Tratar o HIGH do login do morador (prova de posse do e-mail)
+Unificar mensagem de falha e limitar tentativas nos dois logins
+Magic bytes na foto e logs sem details no backlog
+Opcional: DAST, rate limiting no host, CSP (alinhado a next@16.5.1)
+💡 Limitação: auditoria estática — não substitui teste dinâmico nem pentest.
+
+... apesar das sugestões não mexi no código atual que é para teste apenas
